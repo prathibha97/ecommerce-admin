@@ -1,7 +1,27 @@
-# Ecommerce admin
+# Ecommerce Admin & Storefront API
 
-A Next.js commerce dashboard and storefront API with Clerk authentication,
-Prisma, PostgreSQL on Neon, Cloudinary image uploads, and Stripe checkout.
+A multi-store commerce dashboard and API built with Next.js, TypeScript, Clerk,
+Prisma and PostgreSQL on Neon. Manage store catalogs and supply the companion
+storefront from one backend, with Cloudinary image uploads and Stripe checkout.
+
+[Live admin](https://ecommerce-admin-pink-gamma.vercel.app) ·
+[Storefront repository](https://github.com/prathibha97/ecommerce-store) ·
+[Live storefront](https://ecommerce-store-three-plum.vercel.app)
+
+## Highlights
+
+- Clerk authentication and management of multiple stores.
+- Catalog management for products, categories, billboards, sizes and colors.
+- Unique store slugs and shareable storefront links in Settings.
+- Public APIs for store discovery and store-scoped catalog access.
+- Stripe checkout with product ownership validation and store-specific return URLs.
+- PostgreSQL migrations and an explicit, repeatable demo seed.
+
+## Stack
+
+Next.js 13 App Router, React 18, TypeScript, Tailwind CSS, Radix UI, Clerk,
+Prisma 5, PostgreSQL on Neon, Cloudinary, Stripe, React Hook Form, Zod,
+TanStack Table and Recharts.
 
 ## Local setup
 
