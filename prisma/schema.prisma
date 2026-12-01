@@ -6,9 +6,9 @@ generator client {
 }
 
 datasource db {
-  provider     = "mysql"
-  url          = env("DATABASE_URL")
-  relationMode = "prisma"
+  provider  = "postgresql"
+  url       = env("DATABASE_URL")
+  directUrl = env("DATABASE_URL_DIRECT")
 }
 
 model Store {
@@ -86,7 +86,7 @@ model Product {
   categoryId String
   category   Category    @relation("CategoryToProduct", fields: [categoryId], references: [id])
   name       String
-  price      Decimal
+  price      Decimal     @db.Decimal(65, 30)
   isFeatured Boolean     @default(false)
   isArchived Boolean     @default(false)
   sizeId     String
