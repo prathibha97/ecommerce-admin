@@ -4,16 +4,17 @@ import { NextResponse } from 'next/server';
 
 export async function GET(
   req: Request,
-  { params }: { params: { productId: string } }
+  { params }: { params: { storeId: string; productId: string } }
 ) {
   try {
     if (!params.productId) {
       return new NextResponse('Product ID is required', { status: 400 });
     }
 
-    const product = await prisma.product.findUnique({
+    const product = await prisma.product.findFirst({
       where: {
         id: params.productId,
+        storeId: params.storeId,
       },
       include: {
         images: true,
@@ -23,6 +24,7 @@ export async function GET(
       },
     });
 
+    if (!product) return NextResponse.json({ error: 'Not found' }, { status: 404 });
     return NextResponse.json(product);
   } catch (error: any) {
     console.log('[PRODUCT_GET]', error);

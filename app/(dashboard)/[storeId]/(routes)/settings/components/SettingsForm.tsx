@@ -26,6 +26,7 @@ import * as z from 'zod';
 
 interface SettingsFormProps {
   initialData: Store;
+  storefrontUrl: string;
 }
 
 const formSchema = z.object({
@@ -34,7 +35,7 @@ const formSchema = z.object({
 
 type SettingsFormSchemaValues = z.infer<typeof formSchema>;
 
-const SettingsForm: FC<SettingsFormProps> = ({ initialData }) => {
+const SettingsForm: FC<SettingsFormProps> = ({ initialData, storefrontUrl }) => {
   const params = useParams();
   const router = useRouter();
   const origin = useOrigin();
@@ -136,6 +137,11 @@ const SettingsForm: FC<SettingsFormProps> = ({ initialData }) => {
         </form>
       </Form>
       <Separator />
+      <section className="space-y-2">
+        <h2 className="font-medium">Storefront</h2>
+        <a href={storefrontUrl} target="_blank" rel="noreferrer" className="inline-flex min-h-[44px] items-center break-all text-sm underline underline-offset-4">{storefrontUrl}</a>
+        <p className="text-sm text-muted-foreground">Share this link to open this store. Renaming the store keeps its URL.</p>
+      </section>
       <ApiAlert
         title='NEXT_PUBLIC_API_URL'
         description={`${origin}/api/${params.storeId}`}

@@ -31,7 +31,7 @@ const page: FC<pageProps> = async ({ params }) => {
   return (
     <div className='flex flex-col'>
       <div className='flex-1 space-y-4 p-8 pt-6'>
-        <SettingsForm initialData={store} />
+        <SettingsForm initialData={store} storefrontUrl={new URL(`/stores/${store.slug}`, process.env.FRONTEND_STORE_URL!).toString()} />
       </div>
     </div>
   );

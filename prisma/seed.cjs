@@ -22,7 +22,7 @@ async function main() {
     }
     await tx.store.upsert({
       where: { id: storeId }, update: {},
-      create: { id: storeId, name: 'Everyday Goods', userId },
+      create: { id: storeId, name: 'Everyday Goods', slug: 'everyday-goods', userId },
     });
     await tx.billboard.upsert({
       where: { id: billboardId }, update: {},

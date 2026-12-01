@@ -45,3 +45,16 @@ must point to this admin's `/api/<storeId>` endpoint.
 
 This PostgreSQL migration starts a fresh database. It does not recover data
 from the former PlanetScale database.
+
+## Storefront URLs
+
+Every store has a unique, stable slug generated when it is created. Its Settings
+page shows the shareable `/stores/<slug>` URL. Renaming a store keeps its link.
+The storefront discovers stores through `/api/storefronts` and resolves their
+public metadata through `/api/storefronts/<slug>`; neither endpoint exposes the
+owner ID. The first billboard by creation date is used on the store homepage.
+New stores work immediately, including empty stores.
+
+Product, category, billboard and checkout requests are scoped to the store ID.
+Checkout rejects products from another store and returns customers to the
+originating store’s cart. Run `npm test` for slug generation checks.

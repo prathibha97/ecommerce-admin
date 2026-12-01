@@ -17,19 +17,32 @@ export async function POST(
   req: Request,
   { params }: { params: { storeId: string } }
 ) {
-  const { productIds } = await req.json();
+  const { productIds, storeSlug } = await req.json();
 
-  if (!productIds || productIds.length === 0) {
-    return new NextResponse('Product IDs must be provided', { status: 400 });
+  if (!Array.isArray(productIds) || productIds.length === 0 || productIds.length > 100 || productIds.some(id => typeof id !== 'string') || new Set(productIds).size !== productIds.length) {
+    return NextResponse.json({ error: 'Provide unique product IDs' }, { status: 400, headers: corsHeaders });
   }
 
+  const store = await prisma.store.findUnique({ where: { id: params.storeId } });
+  if (!store || (storeSlug !== undefined && storeSlug !== store.slug)) {
+    return NextResponse.json({ error: 'Store not found' }, { status: 404, headers: corsHeaders });
+  }
   const products = await prisma.product.findMany({
     where: {
+      storeId: params.storeId, isArchived: false,
       id: {
         in: productIds,
       },
     },
   });
+
+  if (products.length !== productIds.length) {
+    return NextResponse.json({ error: 'Some products are unavailable in this store' }, { status: 400, headers: corsHeaders });
+  }
+  const returnPath = storeSlug ? `/stores/${encodeURIComponent(store.slug)}/cart` : '/cart';
+  const storefront = new URL(process.env.FRONTEND_STORE_URL!);
+  const successUrl = new URL(returnPath, storefront); successUrl.search = 'success=1';
+  const cancelUrl = new URL(returnPath, storefront); cancelUrl.search = 'canceled=1';
 
   const line_items: Stripe.Checkout.SessionCreateParams.LineItem[] = [];
 
@@ -41,7 +54,7 @@ export async function POST(
         product_data: {
           name: product.name,
         },
-        unit_amount: product.price.toNumber() * 100,
+        unit_amount: Math.round(product.price.toNumber() * 100),
       },
     });
   });
@@ -69,8 +82,8 @@ export async function POST(
     phone_number_collection: {
       enabled: true,
     },
-    success_url: `${process.env.FRONTEND_STORE_URL}/cart?success=1`,
-    cancel_url: `${process.env.FRONTEND_STORE_URL}/cart?canceled=1`,
+    success_url: successUrl.toString(),
+    cancel_url: cancelUrl.toString(),
     metadata: {
       orderId: order.id,
     },

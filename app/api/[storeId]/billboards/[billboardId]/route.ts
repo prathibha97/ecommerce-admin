@@ -4,19 +4,21 @@ import { NextResponse } from 'next/server';
 
 export async function GET(
   req: Request,
-  { params }: { params: { billboardId: string } }
+  { params }: { params: { storeId: string; billboardId: string } }
 ) {
   try {
     if (!params.billboardId) {
       return new NextResponse('Billboard ID is required', { status: 400 });
     }
 
-    const billboard = await prisma.billboard.findUnique({
+    const billboard = await prisma.billboard.findFirst({
       where: {
         id: params.billboardId,
+        storeId: params.storeId,
       },
     });
 
+    if (!billboard) return NextResponse.json({ error: 'Not found' }, { status: 404 });
     return NextResponse.json(billboard);
   } catch (error: any) {
     console.log('[BILLBOARD_GET]', error);

@@ -4,22 +4,24 @@ import { NextResponse } from 'next/server';
 
 export async function GET(
   req: Request,
-  { params }: { params: { categoryId: string } }
+  { params }: { params: { storeId: string; categoryId: string } }
 ) {
   try {
     if (!params.categoryId) {
       return new NextResponse('CATEGORY ID is required', { status: 400 });
     }
 
-    const category = await prisma.category.findUnique({
+    const category = await prisma.category.findFirst({
       where: {
         id: params.categoryId,
+        storeId: params.storeId,
       },
       include: {
         billboard: true,
       },
     });
 
+    if (!category) return NextResponse.json({ error: 'Not found' }, { status: 404 });
     return NextResponse.json(category);
   } catch (error: any) {
     console.log('[CATEGORY_GET]', error);
